@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attachment ID Finder</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body class="popup">
+  <header class="popup-header">
+    <div>
+      <h1>Attachment ID Finder</h1>
+      <div class="popup-sub" id="termsSummary">Loading…</div>
+    </div>
+    <button class="icon-btn" id="openSettings" title="Settings" aria-label="Settings">⚙</button>
+  </header>
+
+  <section class="empty-setup" id="setupCallout" hidden>
+    <p>Add your ID or name to start scanning attachments.</p>
+    <button class="primary" id="setupBtn">Open settings</button>
+  </section>
+
+  <section class="notice" id="staleNotice" hidden>
+    <p>This Gmail tab is still running an older scanner. Reload it to finish updating.</p>
+    <button class="secondary" id="reloadTabs">Reload Gmail tab</button>
+  </section>
+
+  <section class="toolbar" id="toolbar">
+    <button class="secondary" id="rescan" title="Re-fetch attachments in open Gmail tabs">Re-scan Gmail</button>
+    <button class="ghost" id="clear" title="Clear open-email and local results">Clear</button>
+  </section>
+
+  <section class="batch-callout" id="batchCallout">
+    <div class="batch-callout-text">
+      <strong>Batch scan</strong>
+      <span>Check up to 50 Gmail emails with attachments.</span>
+    </div>
+    <button class="ghost" id="openBatch">Open</button>
+  </section>
+
+  <section class="dropzone" id="dropzone" tabindex="0" role="button"
+           aria-label="Drop a PDF, Word or Excel file here to scan it">
+    <span class="dropzone-icon">＋</span>
+    <span>Drop a file here, or click to choose</span>
+    <span class="dropzone-hint">PDF · DOCX · XLSX · CSV · TXT</span>
+  </section>
+  <input type="file" id="filePicker" hidden multiple
+         accept=".pdf,.docx,.docm,.xlsx,.xlsm,.csv,.txt,.log,.json,.xml,.md">
+
+  <section class="results" id="results"></section>
+
+  <footer class="popup-footer">
+    <span class="dot"></span> Read-only · parsed locally · never uploaded
+    <span id="version" class="version"></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="base64.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

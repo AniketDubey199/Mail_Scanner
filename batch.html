@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batch scan — Attachment ID Finder</title>
+  <link rel="stylesheet" href="popup.css">
+  <link rel="stylesheet" href="batch.css">
+</head>
+<body class="batch-page">
+  <header class="batch-header">
+    <div>
+      <h1>Batch scan</h1>
+      <p class="batch-sub">Check up to 50 Gmail emails with attachments for your ID or name.</p>
+    </div>
+    <div class="batch-header-actions">
+      <button class="ghost" id="openSettings">Settings</button>
+      <button class="ghost" id="openGmail">Open Gmail</button>
+    </div>
+  </header>
+
+  <main class="batch-main">
+    <section class="panel setup-panel" id="setupPanel" hidden>
+      <h2>One-time Gmail API setup</h2>
+      <p>
+        Batch scanning uses Google's read-only Gmail API so it can list emails without
+        opening them in the Gmail page. Your ID/name and attachment text still stay in
+        this browser; only the Gmail API requests leave your device.
+      </p>
+      <ol class="setup-steps">
+        <li>Create a Google Cloud project and enable the <strong>Gmail API</strong>.</li>
+        <li>Configure the OAuth consent screen and add your Gmail address as a test user.</li>
+        <li>Create an OAuth client of type <strong>Web application</strong>.</li>
+        <li>Add the redirect URI shown in Settings to that client.</li>
+        <li>Paste the Client ID and Client secret into Settings, then click <strong>Connect Gmail</strong>.</li>
+      </ol>
+      <button class="primary" id="setupSettingsBtn">Open Settings</button>
+      <p class="setup-note" id="setupNote" hidden></p>
+    </section>
+
+    <section class="panel runner-panel" id="runnerPanel" hidden>
+      <div class="run-row">
+        <label class="run-query">
+          <span>Gmail search</span>
+          <input type="text" id="batchQuery" value="has:attachment newer_than:30d"
+                 placeholder="has:attachment newer_than:30d" spellcheck="false" autocomplete="off">
+        </label>
+        <label class="run-limit">
+          <span>Emails</span>
+          <input type="number" id="batchLimit" min="1" max="50" value="50">
+        </label>
+      </div>
+      <p class="run-hint">
+        <code>has:attachment</code> is added automatically. Examples:
+        <code>filename:pdf newer_than:30d</code>,
+        <code>from:hr@company.com has:attachment</code>.
+      </p>
+
+      <div class="run-actions">
+        <button class="primary" id="startBatch">Start scan</button>
+        <button class="ghost" id="stopBatch" hidden>Stop</button>
+        <button class="ghost" id="clearBatch" hidden>Clear results</button>
+        <span class="run-status" id="runStatus"></span>
+      </div>
+
+      <div class="progress-wrap" id="progressWrap" hidden>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-labels">
+          <span id="progressText">Starting…</span>
+          <span id="progressCount"></span>
+        </div>
+      </div>
+
+      <div class="error-box" id="errorBox" hidden></div>
+      <div class="notice-box" id="noticeBox" hidden></div>
+      <div class="summary-box" id="summaryBox" hidden></div>
+    </section>
+
+    <section class="report" id="report" hidden>
+      <div class="report-head">
+        <h2>Matches</h2>
+        <span class="report-count" id="matchCount"></span>
+      </div>
+      <div id="matchList"></div>
+
+      <details class="all-scanned" id="allDetails" hidden>
+        <summary>All scanned emails <span id="allCount"></span></summary>
+        <div id="allList" class="all-list"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="batch-footer">
+    <span class="dot"></span>
+    Read-only Gmail API · attachment text parsed locally · never uploaded
+    <span id="version" class="version"></span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="batch.js"></script>
+</body>
+</html>

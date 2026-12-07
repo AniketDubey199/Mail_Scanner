@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Attachment ID Finder — Settings</title>
+  <link rel="stylesheet" href="popup.css">
+  <style>
+    body { max-width: 680px; margin: 32px auto; padding: 0 20px 48px; }
+    h1 { font-size: 20px; margin-bottom: 4px; }
+    .subtitle { color: #5f6368; font-size: 13px; margin-bottom: 24px; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 6px; }
+    .field input[type="text"], .field input[type="password"] {
+      width: 100%; box-sizing: border-box; padding: 10px 12px;
+      border: 1px solid #dadce0; border-radius: 8px; font-size: 14px;
+    }
+    .field input:focus {
+      outline: 2px solid #a8c7fa; border-color: #1a73e8;
+    }
+    .hint { color: #80868b; font-size: 12px; margin-top: 5px; line-height: 1.5; }
+    .checkbox { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; font-size: 13px; }
+    .checkbox input { margin-top: 3px; }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 20px; flex-wrap: wrap; }
+    button.primary { background: #1a73e8; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button.primary:hover { background: #1765cc; }
+    button.secondary { background: #1a73e8; color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button.secondary:hover { background: #1765cc; }
+    button.ghost { padding: 9px 14px; font-size: 13px; }
+    #status { font-size: 13px; color: #188038; }
+    .note { margin-top: 28px; padding: 12px; background: #f1f8ff; border-radius: 8px; font-size: 12px; color: #3c4043; line-height: 1.6; }
+    .section { margin-top: 36px; padding-top: 26px; border-top: 1px solid #dadce0; }
+    .section h2 { margin: 0 0 6px; font-size: 17px; }
+    .section-sub { margin: 0 0 18px; color: #5f6368; font-size: 12.5px; line-height: 1.6; }
+    .redirect-box { margin-bottom: 18px; padding: 12px; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 8px; }
+    .redirect-box label { display: block; font-weight: 600; font-size: 12px; margin-bottom: 7px; }
+    .redirect-row { display: flex; gap: 8px; align-items: center; }
+    .redirect-row code { flex: 1; min-width: 0; padding: 8px 10px; background: #fff; border: 1px solid #dadce0; border-radius: 6px; font-size: 11.5px; overflow-wrap: anywhere; }
+    .redirect-row button { flex: none; }
+    .gmail-status { font-size: 12.5px; color: #5f6368; }
+    .gmail-status.ok { color: #188038; }
+    .gmail-status.error { color: #d93025; }
+    .setup-help { margin-top: 20px; padding: 12px 14px; background: #f8f9fa; border: 1px solid #dadce0; border-radius: 8px; }
+    .setup-help summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .setup-help ol { margin: 10px 0 0; padding-left: 20px; font-size: 12px; line-height: 1.75; color: #3c4043; }
+    .setup-help a { color: #1a73e8; }
+    .warning-note { margin-top: 14px; padding: 11px 13px; background: #fef7e0; border: 1px solid #fde293; border-radius: 8px; color: #7a4f01; font-size: 12px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+  <h1>Attachment ID Finder</h1>
+  <div class="subtitle">Tell the extension what to look for. Your ID, name and attachment text stay in this browser.</div>
+
+  <div class="field">
+    <label for="id">Your ID</label>
+    <input type="text" id="id" placeholder="e.g. EMP-102938" autocomplete="off" spellcheck="false">
+    <div class="hint">Searched as an exact piece of text (hyphens and spaces included).</div>
+  </div>
+
+  <div class="field">
+    <label for="name">Your full name</label>
+    <input type="text" id="name" placeholder="e.g. Aniket Kumar" autocomplete="off">
+    <div class="hint">Case and spacing differences are ignored.</div>
+  </div>
+
+  <div class="field">
+    <label for="extra">Extra terms (optional)</label>
+    <input type="text" id="extra" placeholder="e.g. Aadhaar, passport number" autocomplete="off">
+    <div class="hint">Comma separated.</div>
+  </div>
+
+  <label class="checkbox">
+    <input type="checkbox" id="alternateNameOrder" checked>
+    <span>Also look for the reversed name form, e.g. “Kumar, Aniket”</span>
+  </label>
+
+  <label class="checkbox">
+    <input type="checkbox" id="autoScan" checked>
+    <span>Automatically scan attachments in Gmail when an email is open</span>
+  </label>
+
+  <div class="actions">
+    <button class="primary" id="save">Save settings</button>
+    <span id="status" role="status"></span>
+  </div>
+
+  <div class="note">
+    This extension is strictly <strong>read-only</strong>. It never edits, sends, deletes or
+    replies to mail. It only fetches attachments/read-only Gmail data, extracts text locally,
+    and reports matches. No attachment text is uploaded anywhere.
+  </div>
+
+  <section class="section">
+    <h2>Batch scan (optional)</h2>
+    <p class="section-sub">
+      Check up to 50 Gmail emails with attachments in one run. This uses Google's read-only
+      Gmail API, so it needs a one-time Google Cloud OAuth setup. The open-email scanner above
+      keeps working without it.
+    </p>
+
+    <div class="redirect-box">
+      <label>Authorized redirect URI</label>
+      <div class="redirect-row">
+        <code id="redirectUri">Loading…</code>
+        <button class="ghost" id="copyRedirect">Copy</button>
+      </div>
+      <div class="hint">Add this exact URI to your OAuth client in Google Cloud.</div>
+    </div>
+
+    <div class="field">
+      <label for="gmailClientId">OAuth Client ID</label>
+      <input type="text" id="gmailClientId" placeholder="1234567890-abc123.apps.googleusercontent.com" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="field">
+      <label for="gmailClientSecret">OAuth Client secret</label>
+      <input type="password" id="gmailClientSecret" placeholder="GOCSPX-…" autocomplete="off" spellcheck="false">
+      <div class="hint">Stored only in this browser's extension storage.</div>
+    </div>
+
+    <div class="actions">
+      <button class="secondary" id="saveGmail">Save Gmail setup</button>
+      <button class="primary" id="connectGmail">Connect Gmail</button>
+      <button class="ghost" id="disconnectGmail">Disconnect</button>
+      <span class="gmail-status" id="gmailStatus">Checking…</span>
+    </div>
+
+    <details class="setup-help">
+      <summary>Google Cloud setup steps</summary>
+      <ol>
+        <li>Open the <a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener noreferrer">Gmail API page</a> and enable it for a project.</li>
+        <li>Open <a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener noreferrer">OAuth consent screen</a>, choose <strong>External</strong>, and add your Gmail address as a test user.</li>
+        <li>Open <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Credentials</a> → <strong>Create credentials</strong> → <strong>OAuth client ID</strong> → <strong>Web application</strong>.</li>
+        <li>Paste the redirect URI above into <strong>Authorized redirect URIs</strong> and save.</li>
+        <li>Copy the Client ID and Client secret into the fields above, click <strong>Save Gmail setup</strong>, then <strong>Connect Gmail</strong>.</li>
+      </ol>
+      <div class="warning-note">
+        Google shows an “unverified app” warning for personal/test OAuth apps. Click
+        <strong>Advanced</strong> → <strong>Go to …</strong> to continue. While the app is in
+        <strong>Testing</strong>, Google expires refresh tokens after 7 days, so you may need to
+        click <strong>Connect Gmail</strong> again weekly. The requested scope is
+        <code>gmail.readonly</code>; the extension only ever sends GET requests to the Gmail API.
+      </div>
+    </details>
+  </section>
+
+  <script src="options.js"></script>
+</body>
+</html>
